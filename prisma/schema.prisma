@@ -1,0 +1,212 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ConsentStatus {
+  GRANTED
+  REVOKED
+}
+
+enum FunnelStage {
+  NEW_LEAD
+  ENRICHMENT_PENDING
+  ENRICHED
+  PRE_EVENT_SEQUENCE
+  CONFIRMED
+  NO_RESPONSE
+  HIGH_NO_SHOW_RISK
+  ATTENDED
+  NO_SHOW
+  POST_EVENT_FOLLOWUP
+  MEETING_REQUESTED
+  MEETING_SCHEDULED
+  DISQUALIFIED
+}
+
+enum InteractionChannel {
+  email
+  dashboard
+  whatsapp
+  phone
+}
+
+enum InteractionDirection {
+  outbound
+  inbound
+}
+
+enum InteractionPhase {
+  capture
+  enrichment
+  pre_event
+  event_day
+  post_event
+  sales
+}
+
+enum InteractionStatus {
+  draft
+  approved
+  sent
+  opened
+  replied
+  failed
+}
+
+enum MeetingStatus {
+  requested
+  scheduled
+  completed
+  cancelled
+}
+
+model Event {
+  id              String      @id @default(cuid())
+  name            String
+  description     String
+  eventDate       DateTime
+  location        String
+  maxCapacity     Int
+  audienceSegment String
+  status          EventStatus @default(DRAFT)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  leads Lead[]
+}
+
+model Lead {
+  id            String        @id @default(cuid())
+  eventId       String?
+  name          String
+  email         String        @unique
+  phone         String?
+  jobTitle      String
+  companyName   String
+  linkedinUrl   String?
+  interestArea  String
+  source        String        @default("event_landing_page")
+  consentStatus ConsentStatus @default(GRANTED)
+  funnelStage   FunnelStage   @default(NEW_LEAD)
+  leadScore     Int           @default(0)
+  noShowRisk    Int           @default(40)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  event        Event?           @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  enrichment   LeadEnrichment?
+  interactions Interaction[]
+  decisions    AgentDecision[]
+  meetings     Meeting[]
+
+  @@index([funnelStage])
+  @@index([leadScore])
+  @@index([noShowRisk])
+}
+
+model LeadEnrichment {
+  id               String   @id @default(cuid())
+  leadId           String   @unique
+  industry         String
+  companySize      String
+  seniorityLevel   String
+  securitySignals  Json
+  enrichmentSource String
+  confidenceScore  Float
+  enrichedAt       DateTime @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+}
+
+model Interaction {
+  id             String               @id @default(cuid())
+  leadId         String
+  channel        InteractionChannel
+  direction      InteractionDirection
+  phase          InteractionPhase
+  messageContent String
+  status         InteractionStatus    @default(draft)
+  openedAt       DateTime?
+  repliedAt      DateTime?
+  createdAt      DateTime             @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+  @@index([status])
+}
+
+model AgentDecision {
+  id                   String      @id @default(cuid())
+  leadId               String
+  decisionType         String
+  currentStage         FunnelStage
+  nextAction           String
+  reasoningSummary     String
+  personalizationAngle String
+  promptVersion        String
+  modelUsed            String
+  createdAt            DateTime    @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([leadId, createdAt])
+}
+
+model Meeting {
+  id          String        @id @default(cuid())
+  leadId      String
+  scheduledAt DateTime?
+  status      MeetingStatus @default(requested)
+  salesOwner  String
+  notes       String?
+  createdAt   DateTime      @default(now())
+
+  lead Lead @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+}
+
+enum UserRole {
+  ADMIN
+  SALES
+  VIEWER
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(VIEWER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([email])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      String
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}

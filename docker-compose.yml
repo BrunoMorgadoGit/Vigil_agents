@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: vigil-agent-os-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: vigil_agent_os
+      POSTGRES_USER: vigil
+      POSTGRES_PASSWORD: vigil
+    ports:
+      - "5434:5432"
+    volumes:
+      - vigil_agent_os_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vigil -d vigil_agent_os"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  vigil_agent_os_pgdata:
