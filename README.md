@@ -2,7 +2,7 @@
 
 Plataforma de orquestração de leads e gestão de funil para o evento **Vigil Summit**. O sistema utiliza modelos de linguagem para enriquecimento de perfil e automação de sequências de comunicação, operando com governança humana em todas as etapas críticas.
 
-## 🚀 Funcionalidades
+## Funcionalidades
 
 - **Captura e Qualificação:** Fluxo de inscrição com enriquecimento automatizado baseado em cargo, empresa e setor.
 - **Modelo de Scoring:** Pontuação tripartida (Fit, Engajamento e Comercial) para priorização de pipeline.
@@ -11,7 +11,7 @@ Plataforma de orquestração de leads e gestão de funil para o evento **Vigil S
 - **Idempotência Operacional:** Garantia de integridade dos dados e do estágio do funil contra ações duplicadas.
 - **Rastreabilidade:** Log de auditoria completo de todas as alterações de estado e decisões do agente.
 
-## 🛠️ Stack Técnica
+## Stack Técnica
 
 - **Framework:** Next.js 14 (App Router)
 - **Linguagem:** TypeScript
@@ -19,7 +19,7 @@ Plataforma de orquestração de leads e gestão de funil para o evento **Vigil S
 - **Segurança:** Autenticação JWT via Cookies (HTTP-only) e Middleware
 - **Testes:** Vitest (Serviços e Integração) e Playwright (E2E)
 
-## 📦 Execução Local
+## Execução Local
 
 ### Pré-requisitos
 - Node.js >= 18
@@ -44,12 +44,12 @@ npm run dev
 # Acesse: http://localhost:3000
 ```
 
-## 🔐 Acesso ao Sistema
+## Acesso ao Sistema
 - **Área Pública:** `/` (Inscrição)
 - **Painel Administrativo:** `/dashboard` (Requer Login)
 - **Credenciais (Seed):** `admin@vigil.ai` / `admin123`
 
-## 🧪 Testes e Qualidade
+## Testes e Qualidade
 
 O projeto utiliza uma estratégia de testes em múltiplas camadas para proteger as regras de negócio.
 
@@ -64,7 +64,7 @@ npx playwright test
 npm run typecheck
 ```
 
-## ✅ Guia de Avaliação Rápida (5 min)
+## Guia de Avaliação Rápida (5 min)
 
 1.  Acesse a home e realize uma nova **Inscrição**.
 2.  Faça login no painel com as credenciais acima.
@@ -73,14 +73,14 @@ npm run typecheck
 5.  Valide a **Idempotência**: Tente clicar novamente em "Enriquecer"; o score e o estágio devem ser preservados sem regressão.
 6.  Verifique os **Audit Logs** no final da página para atestar a transparência operacional.
 
-## 🌟 Destaques de Engenharia
+## Destaques de Engenharia
 
 -   **Segurança:** Implementação de headers de segurança (CSP, HSTS), rate limiting em rotas públicas e hashing de senhas.
 -   **Arquitetura:** `LLM Gateway` com abstração de providers e fallback automático para modo simulação (Mock).
 -   **Integridade:** Persistência transacional que garante sincronia entre avanço de estágio, pontuação e logs.
 -   **Health Check:** Endpoint interno para monitoramento de conectividade e volumetria do banco.
 
-## ⚠️ Limitações do MVP (Simulações)
+## Limitações do MVP (Simulações)
 
 Para viabilizar a execução imediata em ambiente de teste:
 - **Disparo de Mensagens:** A troca de estado para `SENT` é persistida no banco, mas o envio real de e-mail/WhatsApp é simulado.
@@ -90,7 +90,7 @@ Para viabilizar a execução imediata em ambiente de teste:
 ---
 Desenvolvido por Vigil.AI.
 
-## 📄 Evidências Técnicas
+## Evidências Técnicas
 
 - [Relatório de Testes](./docs/evidence/TEST_REPORT.md)
 - [Roteiro de Validação Manual](./docs/evidence/MANUAL_VALIDATION.md)
